@@ -26,9 +26,10 @@ jobs:
         with:
           gradle-version: '8.10.2'
 
-      - name: Set up Flutter (Stable)
+      - name: Set up Flutter 3.35.7 (compatible with project Gradle 8.10.2)
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.35.7'
           channel: 'stable'
           cache: true
 
