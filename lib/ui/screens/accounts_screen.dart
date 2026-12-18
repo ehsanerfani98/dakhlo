@@ -125,8 +125,7 @@ class AccountsScreen extends StatelessWidget {
                                         onPressed: () {
                                           final msg =
                                               'سلام ${cust.name} عزیز، مانده حساب شما در ${shop.settings.shopName} مبلغ ${PersianFormatters.formatMoney(cust.debt, currency: c)} می‌باشد.'
-                                              '${shop.settings.cardNumber.isNotEmpty ? '
-شماره کارت: ${shop.settings.cardNumber}' : ''}';
+                                              '${shop.settings.cardNumber.isNotEmpty ? '\nشماره کارت: ${shop.settings.cardNumber}' : ''}';
                                           SharePlus.instance
                                               .share(ShareParams(text: msg));
                                         },

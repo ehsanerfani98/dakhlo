@@ -252,11 +252,11 @@ class DashboardScreen extends StatelessWidget {
                           ),
                         ),
                   ] else if (shop.products.isEmpty) ...[
-                    Card(
+                    const Card(
                       child: Padding(
-                        padding: const EdgeInsets.all(20),
+                        padding: EdgeInsets.all(20),
                         child: Column(
-                          children: const [
+                          children: [
                             Icon(
                               Icons.storefront_outlined,
                               size: 44,
