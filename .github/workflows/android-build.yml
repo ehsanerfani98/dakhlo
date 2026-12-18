@@ -32,15 +32,16 @@ jobs:
           channel: 'stable'
           cache: true
 
+      - name: Install dependencies
+        run: flutter pub get
+
       - name: Initialize Gradle wrapper if missing
         run: |
           if [ ! -f android/gradle/wrapper/gradle-wrapper.jar ]; then
+            echo "flutter.sdk=$FLUTTER_ROOT" > android/local.properties
             gradle wrapper --gradle-version 8.10.2 --project-dir android
             chmod +x android/gradlew
           fi
-
-      - name: Install dependencies
-        run: flutter pub get
 
       - name: Run static analysis
         run: flutter analyze --no-fatal-infos
