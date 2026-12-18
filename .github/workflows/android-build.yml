@@ -24,9 +24,9 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.10.2'
+          gradle-version: '8.12'
 
-      - name: Set up Flutter 3.35.7 (compatible with project Gradle 8.10.2)
+      - name: Set up Flutter 3.35.7 (compatible with project Gradle 8.12)
         uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.35.7'
@@ -40,7 +40,7 @@ jobs:
         run: |
           if [ ! -f android/gradle/wrapper/gradle-wrapper.jar ]; then
             echo "flutter.sdk=$FLUTTER_ROOT" > android/local.properties
-            gradle wrapper --gradle-version 8.10.2 --project-dir android
+            gradle wrapper --gradle-version 8.12 --project-dir android
             chmod +x android/gradlew
           fi
 
