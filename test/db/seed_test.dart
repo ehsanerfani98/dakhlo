@@ -31,7 +31,8 @@ void main() {
   Future<int> countOf(dynamic table) async {
     final countExpr = countAll();
     final query = db.selectOnly(table)..addColumns([countExpr]);
-    return await query.getSingle().read(countExpr) ?? 0;
+    final row = await query.getSingle();
+    return row.read(countExpr) ?? 0;
   }
 
   group('اجرای Seed و idempotency', () {
