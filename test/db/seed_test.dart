@@ -6,7 +6,7 @@
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart' as crypto;
-import 'package:drift/drift.dart' hide isNull;
+import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shamsi_date/shamsi_date.dart';
@@ -30,7 +30,7 @@ void main() {
 
   Future<int> countOf(dynamic table) async {
     final countExpr = countAll();
-    final query = db.selectOnly(table)..add(countExpr);
+    final query = db.selectOnly(table)..addColumns([countExpr]);
     return await query.getSingle().read(countExpr) ?? 0;
   }
 

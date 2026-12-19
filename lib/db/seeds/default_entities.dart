@@ -72,15 +72,13 @@ class SeedRole {
 }
 
 /// سازنده JSON مجوزها — فرم compact و پایدار برای مقایسه تست.
-String buildPermissionsJson(
-        Map<String, List<String>> moduleActions) =>
-    '[' +
-    moduleActions.entries
-        .map((e) => '{"module":"${e.key}","actions":[' +
-            e.value.map((a) => '"$a"').join(',') +
-            ']}')
-        .join(',') +
-    ']';
+String buildPermissionsJson(Map<String, List<String>> moduleActions) {
+  final entries = moduleActions.entries.map((e) {
+    final actions = e.value.map((a) => '"$a"').join(',');
+    return '{"module":"${e.key}","actions":[$actions]}';
+  }).join(',');
+  return '[$entries]';
+}
 
 const List<String> kAllModules = [
   'dashboard',
@@ -152,10 +150,10 @@ List<SeedRole> defaultRoles() {
   return [admin, accountant, warehouseKeeper, seller];
 }
 
-/// hash نمک‌دار با SHA-256 تکرارشونده — فرمت خودتوضیح:
-///   sha256$<iterations>$<salt>$<hash>
-/// سرویس احراز هویت (T15) همین فرمت را verify می‌کند و در صورت نیاز به
-/// الگوریتم قوی‌تر مهاجرت می‌دهد (فرمت اجازه می‌دهد).
+/// hash نمک‌دار با SHA-256 تکرارشونده — فرمت خودتوضیح (چهار بخش با جداکننده
+/// دلار): sha256، تکرارها، نمک، hash نهایی. سرویس احراز هویت (T15) همین
+/// فرمت را verify می‌کند و در صورت نیاز به الگوریتم قوی‌تر مهاجرت می‌دهد
+/// (فرمت اجازه می‌دهد).
 String hashPassword(String password, {String? salt, int iterations = 1024}) {
   final s = salt ??
       (DateTime.now().microsecondsSinceEpoch.toRadixString(16) +
@@ -164,7 +162,7 @@ String hashPassword(String password, {String? salt, int iterations = 1024}) {
   for (var i = 1; i < iterations; i++) {
     digest = crypto.sha256.convert(digest.bytes);
   }
-  return 'sha256\$$iterations\$${s}\$${digest.toString()}';
+  return 'sha256\$$iterations\$$s\$${digest.toString()}';
 }
 
 /// تبدیل عدد به رشته با ارقام فارسی.

@@ -70,7 +70,7 @@ class SeedRunner {
       final counts = <String, int>{};
 
       // ---------- ۱) کاربر مدیر ----------
-      final adminId = await into(db.users).insert(
+      final adminId = await db.into(db.users).insert(
         UsersCompanion.insert(
           username: kAdminUsername,
           displayName: 'مدیر سیستم',
@@ -82,7 +82,7 @@ class SeedRunner {
       // ---------- ۲) نقش‌های RBAC + انتساب مدیر ----------
       var adminRoleId = 0;
       for (final role in defaultRoles()) {
-        final roleId = await into(db.roles).insert(
+        final roleId = await db.into(db.roles).insert(
           RolesCompanion.insert(
             nameFa: role.nameFa,
             permissions: role.permissionsJson,
@@ -90,7 +90,7 @@ class SeedRunner {
         );
         if (role.nameFa == 'مدیر') adminRoleId = roleId;
       }
-      await into(db.userRoles).insert(
+      await db.into(db.userRoles).insert(
         UserRolesCompanion.insert(userId: adminId, roleId: adminRoleId),
       );
       counts['roles'] = 4;
@@ -98,7 +98,7 @@ class SeedRunner {
 
       // ---------- ۳) سال مالی جاری ----------
       final fy = FiscalYearRange.current();
-      final fyId = await into(db.fiscalYears).insert(
+      final fyId = await db.into(db.fiscalYears).insert(
         FiscalYearsCompanion.insert(
           titleFa: fy.titleFa,
           startG: fy.startG,
@@ -111,31 +111,31 @@ class SeedRunner {
       assert(fyId > 0);
 
       // ---------- ۴) صندوق/بانک و انبار پیش‌فرض ----------
-      await into(db.cashAccounts).insert(
+      await db.into(db.cashAccounts).insert(
         CashAccountsCompanion.insert(nameFa: 'صندوق فروشگاه'),
       );
-      await into(db.cashAccounts).insert(
+      await db.into(db.cashAccounts).insert(
         CashAccountsCompanion.insert(nameFa: 'بانک', kind: const Value('bank')),
       );
       counts['cash_accounts'] = 2;
 
-      await into(db.warehouses).insert(
+      await db.into(db.warehouses).insert(
         WarehousesCompanion.insert(nameFa: 'انبار اصلی'),
       );
       counts['warehouses'] = 1;
 
       // ---------- ۵) تنظیمات پیش‌فرض ----------
       for (final s in seedSettings) {
-        await into(db.settings).insert(
+        await db.into(db.settings).insert(
           SettingsCompanion.insert(
             group: s.group,
             key: s.key,
             valueTyped: s.valueTyped,
             titleFa: s.titleFa,
             descriptionFa: s.descriptionFa,
-            valueStr: Value(s.str),
-            valueInt: Value(s.int),
-            valueBool: Value(s.bool),
+            valueStr: Value(s.strValue),
+            valueInt: Value(s.intValue),
+            valueBool: Value(s.boolValue),
           ),
         );
       }
@@ -144,7 +144,7 @@ class SeedRunner {
       // ---------- ۶) درخت سرفصل (والد قبل از فرزند) ----------
       final codeToId = <String, int>{};
       Future<void> insertAccount(SeedAccount node, int? parentId) async {
-        final id = await into(db.accounts).insert(
+        final id = await db.into(db.accounts).insert(
           AccountsCompanion.insert(
             code: node.code,
             titleFa: node.titleFa,
@@ -173,7 +173,7 @@ class SeedRunner {
       for (final rule in _seedPostingRules) {
         priority++;
         final (event, debitCode, creditCode, tafsiliSource) = rule;
-        await into(db.postingRules).insert(
+        await db.into(db.postingRules).insert(
           PostingRulesCompanion.insert(
             event: event,
             debitAccountId: Value(
@@ -190,7 +190,7 @@ class SeedRunner {
       counts['posting_rules'] = _seedPostingRules.length;
 
       // ---------- ۸) نرخ مالیات پیش‌فرض (۱۰٪ — مأخذ §۹) ----------
-      await into(db.taxRates).insert(
+      await db.into(db.taxRates).insert(
         TaxRatesCompanion.insert(
           nameFa: seedVatRate['name_fa']! as String,
           ratePercent: seedVatRate['rate_percent']! as double,
@@ -205,7 +205,7 @@ class SeedRunner {
       // ---------- ۹) کران‌های شماره‌گذاری ----------
       final scopes = seedNumberScopes(fy);
       for (final entry in scopes.entries) {
-        await into(db.numberSequences).insert(
+        await db.into(db.numberSequences).insert(
           NumberSequencesCompanion.insert(
             scope: entry.key,
             prefix: Value(entry.value.$1),
@@ -216,10 +216,10 @@ class SeedRunner {
       counts['number_sequences'] = scopes.length;
 
       // ---------- ۱۰) فلگ‌های اتمام ----------
-      await into(db.appMeta).insert(
+      await db.into(db.appMeta).insert(
         AppMetaCompanion.insert(key: flagKey, value: const Value('1')),
       );
-      await into(db.appMeta).insert(
+      await db.into(db.appMeta).insert(
         AppMetaCompanion.insert(
           key: 'seed_v3_at',
           value: Value(DateTime.now().millisecondsSinceEpoch.toString()),
