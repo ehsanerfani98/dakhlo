@@ -1,5 +1,10 @@
 include: package:flutter_lints/flutter.yaml
 
+analyzer:
+  # کدجنریت‌شده‌ها (Drift/build_runner) نباید آنالیز شوند؛ خروجی رسمی ابزار است
+  exclude:
+    - '**/*.g.dart'
+
 linter:
   rules:
     prefer_const_constructors: true

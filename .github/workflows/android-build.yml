@@ -1,10 +1,10 @@
 name: Build Android APK (Hesabinoo)
 
+# TEMPORARY (owner request, 2026-12-19): automatic builds disabled.
+# push/pull_request triggers removed; the workflow is ALSO disabled via API
+# (state: disabled_manually). Re-enable both in Phase 8 (comprehensive testing)
+# or on owner request. Manual runs stay available via workflow_dispatch.
 on:
-  push:
-    branches: [ main, master ]
-  pull_request:
-    branches: [ main, master ]
   workflow_dispatch:
 
 jobs:
@@ -35,6 +35,12 @@ jobs:
 
       - name: Install dependencies
         run: flutter pub get
+
+      - name: Generate Drift code (build_runner)
+        run: dart run build_runner build
+
+      - name: Verify generated code is committed
+        run: git diff --exit-code -- lib/db
 
       - name: Generate launcher icons
         run: dart run flutter_launcher_icons
