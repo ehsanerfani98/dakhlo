@@ -6,6 +6,8 @@ import '../../core/utils/jalali_utils.dart';
 import '../../core/utils/persian_formatters.dart';
 import '../../providers/shop_provider.dart';
 import '../widgets/expense_form_sheet.dart';
+import 'accounts_screen.dart';
+import 'create_purchase_screen.dart';
 import 'create_sale_screen.dart';
 import 'settings_screen.dart';
 
@@ -35,6 +37,16 @@ class DashboardScreen extends StatelessWidget {
         ),
         actions: [
           IconButton(
+            tooltip: 'حساب‌ها و بدهی‌ها',
+            icon: const Icon(Icons.account_balance_wallet_outlined),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const AccountsScreen()),
+              );
+            },
+          ),
+          IconButton(
             tooltip: 'تنظیمات و بکاپ',
             icon: const Icon(Icons.settings_outlined),
             onPressed: () {
@@ -53,7 +65,7 @@ class DashboardScreen extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  // دکمه‌های اقدام سریع (اصل سادگی)
+                  // دکمه‌های اقدام سریع
                   Row(
                     children: [
                       Expanded(
@@ -74,25 +86,41 @@ class DashboardScreen extends StatelessWidget {
                       const SizedBox(width: 10),
                       Expanded(
                         flex: 2,
-                        child: OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(
+                        child: FilledButton.tonalIcon(
+                          style: FilledButton.styleFrom(
                             minimumSize: const Size(0, 48),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
                           ),
-                          icon: const Icon(Icons.remove_circle_outline),
-                          label: const Text('ثبت هزینه'),
+                          icon: const Icon(Icons.shopping_bag_outlined, size: 20),
+                          label: const Text('خرید جدید'),
                           onPressed: () {
-                            showModalBottomSheet(
-                              context: context,
-                              isScrollControlled: true,
-                              builder: (_) => const ExpenseFormSheet(),
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const CreatePurchaseScreen(),
+                              ),
                             );
                           },
                         ),
                       ),
                     ],
+                  ),
+                  const SizedBox(height: 10),
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 44),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    icon: const Icon(Icons.remove_circle_outline, size: 18),
+                    label: const Text('ثبت هزینه'),
+                    onPressed: () {
+                      showModalBottomSheet(
+                        context: context,
+                        isScrollControlled: true,
+                        builder: (_) => const ExpenseFormSheet(),
+                      );
+                    },
                   ),
                   const SizedBox(height: 16),
 
@@ -181,6 +209,26 @@ class DashboardScreen extends StatelessWidget {
                             : AppTheme.danger,
                       ),
                       _KpiCard(
+                        title: 'خرید انبار این ماه',
+                        value: PersianFormatters.formatMoney(
+                          shop.monthPurchases,
+                          currency: c,
+                        ),
+                        icon: Icons.local_mall_outlined,
+                        color: AppTheme.primary,
+                      ),
+                      _KpiCard(
+                        title: 'مرجوعی این ماه',
+                        value: PersianFormatters.formatMoney(
+                          shop.monthReturnsTotal,
+                          currency: c,
+                        ),
+                        icon: Icons.undo,
+                        color: shop.monthReturnsTotal > 0
+                            ? AppTheme.warning
+                            : AppTheme.textSecondary,
+                      ),
+                      _KpiCard(
                         title: 'طلب از مشتریان (نسیه)',
                         value: PersianFormatters.formatMoney(
                           shop.totalCustomerDebt,
@@ -196,7 +244,7 @@ class DashboardScreen extends StatelessWidget {
                           currency: c,
                         ),
                         icon: Icons.warehouse_outlined,
-                        color: AppTheme.primary,
+                        color: AppTheme.accent,
                       ),
                     ],
                   ),
@@ -264,7 +312,7 @@ class DashboardScreen extends StatelessWidget {
                             ),
                             SizedBox(height: 10),
                             Text(
-                              'به دخلو خوش آمدید!',
+                              'به حسابینو خوش آمدید!',
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,

@@ -64,13 +64,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final jsonData = await context.read<ShopProvider>().exportBackupJson();
     final dir = await getTemporaryDirectory();
     final file = File(
-      '${dir.path}/dakhlo_backup_${DateTime.now().millisecondsSinceEpoch}.json',
+      '${dir.path}/hesabinoo_backup_${DateTime.now().millisecondsSinceEpoch}.json',
     );
     await file.writeAsString(jsonData);
     await SharePlus.instance.share(
       ShareParams(
         files: [XFile(file.path)],
-        text: 'نسخه پشتیبان اطلاعات برنامه دخلو',
+        text: 'نسخه پشتیبان اطلاعات برنامه حسابینو',
       ),
     );
   }

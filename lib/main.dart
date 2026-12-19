@@ -13,18 +13,18 @@ void main() async {
   runApp(
     ChangeNotifierProvider.value(
       value: provider,
-      child: const DakhloApp(),
+      child: const HesabinooApp(),
     ),
   );
 }
 
-class DakhloApp extends StatelessWidget {
-  const DakhloApp({super.key});
+class HesabinooApp extends StatelessWidget {
+  const HesabinooApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'دخلو',
+      title: 'حسابینو',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       locale: const Locale('fa', 'IR'),

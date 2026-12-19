@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shamsi_date/shamsi_date.dart';
 
+import '../../core/theme/app_theme.dart';
+import '../../core/utils/jalali_utils.dart';
 import '../../core/utils/persian_formatters.dart';
 import '../../data/models/expense.dart';
 import '../../providers/shop_provider.dart';
+import 'jalali_date_picker.dart';
 
 class ExpenseFormSheet extends StatefulWidget {
   const ExpenseFormSheet({super.key});
@@ -18,6 +22,7 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet> {
   final _amountCtrl = TextEditingController();
   final _noteCtrl = TextEditingController();
   ExpenseCategory _category = ExpenseCategory.shipping;
+  DateTime _selectedDate = DateTime.now();
 
   @override
   void dispose() {
@@ -34,7 +39,7 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet> {
       category: _category,
       amount: PersianFormatters.parseInt(_amountCtrl.text),
       note: _noteCtrl.text.trim(),
-      createdAt: DateTime.now().millisecondsSinceEpoch,
+      createdAt: _selectedDate.millisecondsSinceEpoch,
     );
     await context.read<ShopProvider>().addExpense(expense);
     if (mounted) Navigator.pop(context);
@@ -76,6 +81,35 @@ class _ExpenseFormSheetState extends State<ExpenseFormSheet> {
                 validator: (v) => PersianFormatters.parseInt(v ?? '') <= 0
                     ? 'مبلغ معتبر وارد کنید'
                     : null,
+              ),
+              const SizedBox(height: 12),
+              Card(
+                child: ListTile(
+                  dense: true,
+                  leading: const Icon(Icons.event_outlined, size: 20),
+                  title: const Text(
+                    'تاریخ هزینه',
+                    style: TextStyle(fontSize: 14),
+                  ),
+                  subtitle: Text(
+                    JalaliUtils.formatDate(_selectedDate),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.primary,
+                      fontSize: 13,
+                    ),
+                  ),
+                  trailing: const Icon(Icons.chevron_left, size: 20),
+                  onTap: () async {
+                    final j = await showJalaliDatePicker(
+                      context,
+                      initial: Jalali.fromDateTime(_selectedDate),
+                    );
+                    if (j != null) {
+                      setState(() => _selectedDate = j.toDateTime());
+                    }
+                  },
+                ),
               ),
               const SizedBox(height: 12),
               Wrap(

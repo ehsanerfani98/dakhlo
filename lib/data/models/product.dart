@@ -8,6 +8,7 @@ class Product {
   final int sellPrice;
   final int stock;
   final int minStock;
+  final String imagePath; // مسیر تصویر انتخابی محصول
   final int createdAt;
 
   const Product({
@@ -20,6 +21,7 @@ class Product {
     required this.sellPrice,
     required this.stock,
     this.minStock = 3,
+    this.imagePath = '',
     required this.createdAt,
   });
 
@@ -39,6 +41,7 @@ class Product {
     int? sellPrice,
     int? stock,
     int? minStock,
+    String? imagePath,
     int? createdAt,
   }) {
     return Product(
@@ -51,6 +54,7 @@ class Product {
       sellPrice: sellPrice ?? this.sellPrice,
       stock: stock ?? this.stock,
       minStock: minStock ?? this.minStock,
+      imagePath: imagePath ?? this.imagePath,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -65,6 +69,7 @@ class Product {
         'sell_price': sellPrice,
         'stock': stock,
         'min_stock': minStock,
+        'image_path': imagePath,
         'created_at': createdAt,
       };
 
@@ -78,6 +83,7 @@ class Product {
         sellPrice: (map['sell_price'] ?? 0) as int,
         stock: (map['stock'] ?? 0) as int,
         minStock: (map['min_stock'] ?? 3) as int,
+        imagePath: (map['image_path'] ?? '') as String,
         createdAt: (map['created_at'] ?? DateTime.now().millisecondsSinceEpoch) as int,
       );
 }

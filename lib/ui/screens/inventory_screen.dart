@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -19,13 +21,44 @@ class _InventoryScreenState extends State<InventoryScreen> {
   String _query = '';
   bool _onlyLowStock = false;
 
+  /// اسکن بارکد: اگر کالا بود → جستجو، اگر نبود → پیشنهاد ثبت کالای جدید
   Future<void> _scanAndSearch() async {
     final code = await Navigator.push<String>(
       context,
       MaterialPageRoute(builder: (_) => const BarcodeScannerScreen()),
     );
-    if (code != null && mounted) {
+    if (code == null || !mounted) return;
+    final shop = context.read<ShopProvider>();
+    final found = shop.findProductBySku(code);
+    if (found != null) {
       setState(() => _query = code);
+      return;
+    }
+    final create = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('کالا یافت نشد'),
+        content: Text(
+          'کالایی با بارکد $code در انبار نیست.\nمی‌خواهید همین حالا با این بارکد ثبتش کنید؟',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('نه'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('ثبت کالای جدید'),
+          ),
+        ],
+      ),
+    );
+    if (create == true && mounted) {
+      await showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        builder: (_) => ProductFormSheet(initialSku: code),
+      );
     }
   }
 
@@ -57,7 +90,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
         title: const Text('انبار کالاها'),
         actions: [
           IconButton(
-            tooltip: 'جستجو با بارکد',
+            tooltip: 'اسکن بارکد (جستجو / افزودن)',
             icon: const Icon(Icons.qr_code_scanner),
             onPressed: _scanAndSearch,
           ),
@@ -133,21 +166,66 @@ class _InventoryScreenState extends State<InventoryScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(10),
+                                    child: Container(
+                                      width: 52,
+                                      height: 52,
+                                      color: AppTheme.background,
+                                      child: p.imagePath.isNotEmpty
+                                          ? Image.file(
+                                              File(p.imagePath),
+                                              fit: BoxFit.cover,
+                                              errorBuilder: (_, __, ___) =>
+                                                  const Icon(
+                                                Icons.storefront_outlined,
+                                                color: AppTheme.textSecondary,
+                                              ),
+                                            )
+                                          : const Icon(
+                                              Icons.storefront_outlined,
+                                              color: AppTheme.textSecondary,
+                                            ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
                                   Expanded(
-                                    child: Text(
-                                      p.displayTitle,
-                                      style: const TextStyle(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w700,
-                                      ),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          p.displayTitle,
+                                          style: const TextStyle(
+                                            fontSize: 15,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                        if (p.sku.isNotEmpty ||
+                                            p.category.isNotEmpty)
+                                          Text(
+                                            [
+                                              if (p.category.isNotEmpty)
+                                                p.category,
+                                              if (p.sku.isNotEmpty)
+                                                'کد: ${p.sku}',
+                                            ].join(' • '),
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              color: AppTheme.textSecondary,
+                                            ),
+                                          ),
+                                      ],
                                     ),
                                   ),
                                   PopupMenuButton<String>(
                                     onSelected: (action) async {
                                       if (action == 'edit') {
                                         _openProductForm(p);
-                                      } else if (action == 'delete' && p.id != null) {
+                                      } else if (action == 'delete' &&
+                                          p.id != null) {
                                         await shop.deleteProduct(p.id!);
                                       }
                                     },
@@ -160,30 +238,21 @@ class _InventoryScreenState extends State<InventoryScreen> {
                                         value: 'delete',
                                         child: Text(
                                           'حذف',
-                                          style: TextStyle(color: AppTheme.danger),
+                                          style: TextStyle(
+                                              color: AppTheme.danger),
                                         ),
                                       ),
                                     ],
                                   ),
                                 ],
                               ),
-                              if (p.sku.isNotEmpty || p.category.isNotEmpty)
-                                Text(
-                                  [
-                                    if (p.category.isNotEmpty) p.category,
-                                    if (p.sku.isNotEmpty) 'کد: ${p.sku}',
-                                  ].join(' • '),
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: AppTheme.textSecondary,
-                                  ),
-                                ),
                               const SizedBox(height: 10),
                               Row(
                                 children: [
                                   Expanded(
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Text(
                                           'فروش: ${PersianFormatters.formatMoney(p.sellPrice, currency: c)}',
@@ -213,13 +282,15 @@ class _InventoryScreenState extends State<InventoryScreen> {
                                       children: [
                                         IconButton(
                                           visualDensity: VisualDensity.compact,
-                                          icon: const Icon(Icons.remove, size: 18),
+                                          icon:
+                                              const Icon(Icons.remove, size: 18),
                                           onPressed: p.id != null && p.stock > 0
                                               ? () => shop.adjustStock(p.id!, -1)
                                               : null,
                                         ),
                                         Text(
-                                          PersianFormatters.formatNumber(p.stock),
+                                          PersianFormatters.formatNumber(
+                                              p.stock),
                                           style: TextStyle(
                                             fontWeight: FontWeight.w800,
                                             color: badgeColor,

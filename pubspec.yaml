@@ -1,7 +1,7 @@
-name: dakhlo
-description: برنامه ساده حسابداری و انبارداری آفلاین برای کسب‌وکارهای خرد، مغازه‌ها و آنلاین‌شاپ‌ها
+name: hesabinoo
+description: 'حسابینو — حسابداری و انبارداری آفلاین فروشگاه‌ها و آنلاین‌شاپ‌ها'
 publish_to: 'none'
-version: 1.0.0+1
+version: 2.0.0+2
 
 environment:
   sdk: '>=3.4.0 <4.0.0'
@@ -20,11 +20,20 @@ dependencies:
   shamsi_date: ^1.1.1
   share_plus: ^11.0.0
   mobile_scanner: ^7.0.0
+  image_picker: ^1.1.0
+  fl_chart: 0.70.2
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^5.0.0
+  flutter_launcher_icons: ^0.14.3
+
+flutter_launcher_icons:
+  image_path: 'assets/icon/app_icon.png'
+  adaptive_icon_background: '#0F766E'
+  adaptive_icon_foreground: 'assets/icon/app_icon_foreground.png'
+  android: true
 
 flutter:
   uses-material-design: true

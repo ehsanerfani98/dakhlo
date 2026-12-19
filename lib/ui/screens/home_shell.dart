@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
-import 'accounts_screen.dart';
 import 'dashboard_screen.dart';
 import 'inventory_screen.dart';
+import 'purchases_screen.dart';
+import 'reports_screen.dart';
 import 'sales_screen.dart';
 
 class HomeShell extends StatefulWidget {
@@ -18,8 +19,9 @@ class _HomeShellState extends State<HomeShell> {
   static const _screens = [
     DashboardScreen(),
     SalesScreen(),
+    PurchasesScreen(),
     InventoryScreen(),
-    AccountsScreen(),
+    ReportsScreen(),
   ];
 
   @override
@@ -41,14 +43,19 @@ class _HomeShellState extends State<HomeShell> {
             label: 'فروش',
           ),
           NavigationDestination(
+            icon: Icon(Icons.local_mall_outlined),
+            selectedIcon: Icon(Icons.local_mall),
+            label: 'خرید',
+          ),
+          NavigationDestination(
             icon: Icon(Icons.inventory_2_outlined),
             selectedIcon: Icon(Icons.inventory_2),
             label: 'انبار',
           ),
           NavigationDestination(
-            icon: Icon(Icons.account_balance_wallet_outlined),
-            selectedIcon: Icon(Icons.account_balance_wallet),
-            label: 'حساب‌ها',
+            icon: Icon(Icons.insights_outlined),
+            selectedIcon: Icon(Icons.insights),
+            label: 'گزارش',
           ),
         ],
       ),

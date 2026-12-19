@@ -7,7 +7,9 @@ import '../../core/utils/jalali_utils.dart';
 import '../../core/utils/persian_formatters.dart';
 import '../../data/models/invoice.dart';
 import '../../providers/shop_provider.dart';
+import '../widgets/return_form_sheet.dart';
 import 'create_sale_screen.dart';
+import 'returns_screen.dart';
 
 class SalesScreen extends StatefulWidget {
   const SalesScreen({super.key});
@@ -31,7 +33,21 @@ class _SalesScreenState extends State<SalesScreen> {
     }).toList();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('فاکتورهای فروش')),
+      appBar: AppBar(
+        title: const Text('فاکتورهای فروش'),
+        actions: [
+          IconButton(
+            tooltip: 'لیست مرجوعی‌ها',
+            icon: const Icon(Icons.undo),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const ReturnsScreen()),
+              );
+            },
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
           Navigator.push(
@@ -81,6 +97,8 @@ class _SalesScreenState extends State<SalesScreen> {
                     itemCount: list.length,
                     itemBuilder: (_, i) {
                       final inv = list[i];
+                      final returnedTotal =
+                          shop.returnedTotalForInvoice(inv.id!);
                       return Card(
                         margin: const EdgeInsets.only(bottom: 10),
                         child: ExpansionTile(
@@ -90,7 +108,8 @@ class _SalesScreenState extends State<SalesScreen> {
                           ),
                           subtitle: Text(
                             '${JalaliUtils.formatDateTime(inv.createdDate)} • ${inv.paymentMethod.label}'
-                            '${inv.shippingStatus != ShippingStatus.none ? ' • ${inv.shippingStatus.label}' : ''}',
+                            '${inv.shippingStatus != ShippingStatus.none ? ' • ${inv.shippingStatus.label}' : ''}'
+                            '${returnedTotal > 0 ? ' • مرجوعی: ${PersianFormatters.formatMoney(returnedTotal, currency: c)}' : ''}',
                             style: const TextStyle(fontSize: 12),
                           ),
                           children: [
@@ -144,6 +163,25 @@ class _SalesScreenState extends State<SalesScreen> {
                                                 shop.buildShareableInvoiceText(inv);
                                             SharePlus.instance
                                                 .share(ShareParams(text: txt));
+                                          },
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: OutlinedButton.icon(
+                                          icon: const Icon(
+                                            Icons.undo,
+                                            size: 18,
+                                            color: AppTheme.warning,
+                                          ),
+                                          label: const Text('ثبت مرجوعی'),
+                                          onPressed: () {
+                                            showModalBottomSheet(
+                                              context: context,
+                                              isScrollControlled: true,
+                                              builder: (_) =>
+                                                  ReturnFormSheet(invoice: inv),
+                                            );
                                           },
                                         ),
                                       ),

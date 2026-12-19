@@ -1,4 +1,4 @@
-import 'package:dakhlo/core/utils/persian_formatters.dart';
+import 'package:hesabinoo/core/utils/persian_formatters.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
