@@ -13,6 +13,7 @@ import 'tables/product_tables.dart';
 import 'tables/tax_tables.dart';
 import 'tables/treasury_tables.dart';
 import 'tables/warehouse_tables.dart';
+import 'seeds/seed_runner.dart';
 
 part 'app_db.g.dart';
 
@@ -78,11 +79,20 @@ part 'app_db.g.dart';
   MoadianInvoices,
 ])
 class AppDb extends _$AppDb {
-  AppDb() : super(_openConnection());
+  /// سازنده اصلی — روی فایل فعلی برنامه باز می‌شود؛ در نصب تازه (onCreate)
+  /// Seed اولیه اجرا می‌شود و روی مهاجرت v2→v3 اثری نمی‌گذارد
+  /// (فراخوانی Seed پس از مهاجرت داده، در T13 انجام می‌شود).
+  AppDb({bool seedOnCreate = true})
+      : _seedOnCreate = seedOnCreate,
+        super(_openConnection());
 
-  /// نسخه تست با Executor دلخواه (حافظه) — بدون sqflite و بدون فایل فیزیکی.
-  AppDb.forTesting(super.executor);
+  /// نسخه تست با Executor دلخواه (حافظه) — بدون sqflite و بدون فایل فیزیکی؛
+  /// Seed به‌صورت پیش‌فرض غیرفعال است تا تست‌های ساختاری مستقل بمانند؛
+  /// تست‌های Seed با seedOnCreate: true یا فراخوانی مستقیم SeedRunner.run.
+  AppDb.forTesting(super.executor, {bool seedOnCreate = false})
+      : _seedOnCreate = seedOnCreate;
 
+  final bool _seedOnCreate;
   // نسخه Schema جدید (v3). مهاجرت از user_version فعلی (2) در T13
   // با MigrationStrategy سفارشی و Snapshot ایمنی (M0) پیاده می‌شود.
   @override
@@ -95,6 +105,12 @@ class AppDb extends _$AppDb {
           // (همه FK ها با ON DELETE RESTRICT ساخته شده‌اند؛ بدون این PRAGMA
           // SQLite به‌صورت پیش‌فرض FK ها را نادیده می‌گیرد).
           await customStatement('PRAGMA foreign_keys = ON');
+
+          // Seed اولیه فقط برای نصب تازه (اسکیمای صفر تا سه). مهاجرت
+          // v2→v3 خودش پس از تبدیل داده (T13) Seed را فرامی‌خواند.
+          if (_seedOnCreate && details.versionBefore == null) {
+            await SeedRunner.run(this);
+          }
         },
       );
 }
