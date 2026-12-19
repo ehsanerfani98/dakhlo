@@ -1,10 +1,13 @@
 name: Build Android APK (Hesabinoo)
 
-# TEMPORARY (owner request, 2026-12-19): automatic builds disabled.
-# push/pull_request triggers removed; the workflow is ALSO disabled via API
-# (state: disabled_manually). Re-enable both in Phase 8 (comprehensive testing)
-# or on owner request. Manual runs stay available via workflow_dispatch.
+# Re-enabled on owner request (2026-12-19): every push to main triggers
+# analyze + codegen-freshness + test + APK build. Manual runs stay
+# available via workflow_dispatch. Can be disabled again via API if needed.
 on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
   workflow_dispatch:
 
 jobs:
