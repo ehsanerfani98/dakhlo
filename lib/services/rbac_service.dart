@@ -114,8 +114,8 @@ class RbacService {
         }
       }
       if (module != null && actions != null) {
-        map.putIfAbsent(module, () => <String>{})
-          ..addAll(actions.whereType<String>());
+        final bucket = map.putIfAbsent(module, () => <String>{});
+        bucket.addAll(actions.whereType<String>());
       }
     }
     if (v.hasErrors) {
@@ -143,7 +143,7 @@ class RbacService {
         if (!includeInactive) {
           query.where((t) => t.isActive.equals(true));
         }
-        query.orderBy([(t) => [OrderingTerm.asc(t.id)]]);
+        query.orderBy([(t) => OrderingTerm.asc(t.id)]);
         final rows = await query.get();
         final result = <RoleInfo>[];
         for (final r in rows) {
@@ -321,7 +321,7 @@ class RbacService {
         if (!includeInactive) {
           query.where((t) => t.isActive.equals(true));
         }
-        query.orderBy([(t) => [OrderingTerm.asc(t.id)]]);
+        query.orderBy([(t) => OrderingTerm.asc(t.id)]);
         final users = await query.get();
         final links = await _db.select(_db.userRoles).get();
         final rolesByUser = <int, List<int>>{};
@@ -337,7 +337,7 @@ class RbacService {
               isActive: u.isActive,
               lastLogin: u.lastLogin == null
                   ? null
-                  : DateTime.fromMillisecondsSinceEpoch(u.lastLogin),
+                  : DateTime.fromMillisecondsSinceEpoch(u.lastLogin!),
               roleIds: rolesByUser[u.id] ?? const [],
             ),
         ];
@@ -463,7 +463,8 @@ class RbacService {
             ));
           }
           for (final e in parsed.valueOrNull!.entries) {
-            merged.putIfAbsent(e.key, () => <String>{})..addAll(e.value);
+            final bucket = merged.putIfAbsent(e.key, () => <String>{});
+            bucket.addAll(e.value);
           }
         }
         return merged;

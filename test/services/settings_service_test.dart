@@ -2,7 +2,6 @@
 // پوشش: خواندن تایپ‌دار روی داده‌های Seed، fallback، خطای نوع ناهم‌خوان،
 // نوشتن هم‌نوع با ثبت updated_by/updated_at، رد نوشتن نامعتبر (کلید
 // ناموجود/نوع نادرست)، جریان واکنشی watchAll و سرویس app_meta.
-import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 

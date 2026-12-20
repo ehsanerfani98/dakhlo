@@ -2,7 +2,6 @@
 // پوشش: verify فرمت hash Seed، ورود موفق/ناموفق با ثبت lastLogin و رخداد
 // Audit، کاربر غیرفعال، تغییر رمز (خودکار + پاک‌کردن فلگ تغییر رمز اولیه
 // مدیر)، بازنشانی رمز توسط مدیر و ساخت کاربر با رمز.
-import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -100,7 +99,8 @@ void main() {
         roleIds: const [],
       ))
           .getOrThrow();
-      await rbac.setUserActive(user.id, false, actorId: adminId).getOrThrow();
+      (await rbac.setUserActive(user.id, false, actorId: adminId))
+          .getOrThrow();
 
       final res = await auth.login('emp2', 'pass12');
       expect(res.isFailure, isTrue);
@@ -135,12 +135,11 @@ void main() {
         isTrue,
       );
 
-      await auth
-          .changePassword(
-            userId: adminId,
-            currentPassword: 'admin123',
-            newPassword: 'newSecret7',
-          )
+      (await auth.changePassword(
+        userId: adminId,
+        currentPassword: 'admin123',
+        newPassword: 'newSecret7',
+      ))
           .getOrThrow();
 
       expect(
@@ -169,12 +168,11 @@ void main() {
       ))
           .getOrThrow();
 
-      await auth
-          .changePassword(
-            userId: user.id,
-            currentPassword: 'pass12',
-            newPassword: 'pass34',
-          )
+      (await auth.changePassword(
+        userId: user.id,
+        currentPassword: 'pass12',
+        newPassword: 'pass34',
+      ))
           .getOrThrow();
 
       expect(
@@ -197,12 +195,11 @@ void main() {
       ))
           .getOrThrow();
 
-      await auth
-          .resetPassword(
-            actorId: adminId,
-            userId: user.id,
-            newPassword: 'reset99',
-          )
+      (await auth.resetPassword(
+        actorId: adminId,
+        userId: user.id,
+        newPassword: 'reset99',
+      ))
           .getOrThrow();
 
       final withNew = await auth.login('emp6', 'reset99');

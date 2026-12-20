@@ -193,10 +193,8 @@ class AuditService {
       query.where((_) => filters.reduce((a, b) => a & b));
     }
     query.orderBy([
-      (_) => [
-            OrderingTerm.desc(_db.auditLog.at),
-            OrderingTerm.desc(_db.auditLog.id),
-          ],
+      (t) => OrderingTerm.desc(t.at),
+      (t) => OrderingTerm.desc(t.id),
     ]);
     query.limit(q.limit, offset: q.offset);
     final rows = await query.get();

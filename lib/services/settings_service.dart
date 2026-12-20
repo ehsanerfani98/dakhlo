@@ -90,7 +90,7 @@ class SettingItem {
 }
 
 /// سرویس تنظیمات گروه‌بندی‌شده — تنها مسیر منطقی خواندن/نوشتن جدول settings.
-/// متدهای عمومی Result<T> برمی‌گردانند؛ خطاهای داخلی با AppException پرتاب
+/// متدهای عمومی `Result<T>` برمی‌گردانند؛ خطاهای داخلی با AppException پرتاب
 /// و توسط tryRunAsync به Failure تبدیل می‌شود (قاعده §۳ سند طراحی).
 class SettingsService {
   SettingsService(this._db);
@@ -137,7 +137,8 @@ class SettingsService {
   Future<List<SettingItem>> getAll({bool onlyVisible = false}) async {
     final query = _db.select(_db.settings)
       ..orderBy([
-        (t) => [OrderingTerm.asc(t.group), OrderingTerm.asc(t.key)]
+        (t) => OrderingTerm.asc(t.group),
+        (t) => OrderingTerm.asc(t.key),
       ]);
     if (onlyVisible) {
       query.where((t) => t.isVisible.equals(true));
@@ -150,7 +151,7 @@ class SettingsService {
   Future<List<SettingItem>> getGroup(String group) async {
     final rows = await (_db.select(_db.settings)
           ..where((t) => t.group.equals(group))
-          ..orderBy([(t) => [OrderingTerm.asc(t.key)]]))
+          ..orderBy([(t) => OrderingTerm.asc(t.key)]))
         .get();
     return rows.map(SettingItem.fromRow).toList();
   }
@@ -165,7 +166,8 @@ class SettingsService {
   Stream<List<SettingItem>> watchAll({bool onlyVisible = false}) {
     final query = _db.select(_db.settings)
       ..orderBy([
-        (t) => [OrderingTerm.asc(t.group), OrderingTerm.asc(t.key)]
+        (t) => OrderingTerm.asc(t.group),
+        (t) => OrderingTerm.asc(t.key),
       ]);
     if (onlyVisible) {
       query.where((t) => t.isVisible.equals(true));
@@ -177,7 +179,7 @@ class SettingsService {
   Stream<List<SettingItem>> watchGroup(String group) {
     final query = _db.select(_db.settings)
       ..where((t) => t.group.equals(group))
-      ..orderBy([(t) => [OrderingTerm.asc(t.key)]]);
+      ..orderBy([(t) => OrderingTerm.asc(t.key)]);
     return query.watch().map((rows) => rows.map(SettingItem.fromRow).toList());
   }
 

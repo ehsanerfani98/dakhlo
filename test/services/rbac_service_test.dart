@@ -2,7 +2,6 @@
 // پوشش: نقش‌های Seed، پارس/اعتبارسنجی JSON مجوزها، ساخت و ویرایش نقش،
 // مجوز مؤثر (اجتماع نقش‌های فعال)، userCan، قواعد ضد قفل‌شدگی،
 // اتصال/سلب نقش و خطاهای یکتایی/ناموجود.
-import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -145,10 +144,13 @@ void main() {
       final user = await newUser('acc3', roleIds: [role.id]);
       expect(await rbac.userCan(user.id, 'accounting', 'delete'), isFalse);
 
-      await rbac
-          .updateRolePermissions(role.id, {
-            'accounting': kAllActions,
-          }, actorId: adminId)
+      (await rbac.updateRolePermissions(
+        role.id,
+        {
+          'accounting': kAllActions,
+        },
+        actorId: adminId,
+      ))
           .getOrThrow();
       expect(await rbac.userCan(user.id, 'accounting', 'delete'), isTrue);
     });
@@ -164,7 +166,8 @@ void main() {
       final user = await newUser('wh2', roleIds: [role.id]);
       expect(await rbac.userCan(user.id, 'warehouse', 'view'), isTrue);
 
-      await rbac.setRoleActive(role.id, false, actorId: adminId).getOrThrow();
+      (await rbac.setRoleActive(role.id, false, actorId: adminId))
+          .getOrThrow();
       expect(await rbac.userCan(user.id, 'warehouse', 'view'), isFalse);
     });
 
@@ -253,7 +256,8 @@ void main() {
       expect(res.errorOrNull!.code, 'invalid_state');
 
       final user = await newUser('emp9');
-      await rbac.setUserActive(user.id, false, actorId: adminId).getOrThrow();
+      (await rbac.setUserActive(user.id, false, actorId: adminId))
+          .getOrThrow();
       expect(await rbac.userCan(user.id, 'sales', 'view'), isFalse);
     });
 
@@ -283,7 +287,8 @@ void main() {
       expect(dup.isFailure, isTrue);
       expect(dup.errorOrNull!.code, 'duplicate');
 
-      await rbac.revokeRole(user.id, roleA.id, actorId: adminId).getOrThrow();
+      (await rbac.revokeRole(user.id, roleA.id, actorId: adminId))
+          .getOrThrow();
       final again = await rbac.revokeRole(user.id, roleA.id);
       expect(again.errorOrNull!.code, 'not_found');
     });
@@ -303,8 +308,10 @@ void main() {
       ))
           .getOrThrow();
       final user = await newUser('mix2');
-      await rbac.assignRole(user.id, role.id, actorId: adminId).getOrThrow();
-      await rbac.revokeRole(user.id, role.id, actorId: adminId).getOrThrow();
+      (await rbac.assignRole(user.id, role.id, actorId: adminId))
+          .getOrThrow();
+      (await rbac.revokeRole(user.id, role.id, actorId: adminId))
+          .getOrThrow();
 
       expect(
         (await audit.query(AuditQuery(action: AuditActions.roleAssigned)))

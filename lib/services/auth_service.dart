@@ -72,6 +72,17 @@ class AuthService {
     return _constantTimeEquals(digest.toString(), expected);
   }
 
+  /// مقایسه زمان‌ثابت دو رشته — برای مقایسه hashها تا حمله زمان‌سنجی
+  /// (timing attack) در جریان verify ممکن نشود.
+  static bool _constantTimeEquals(String a, String b) {
+    if (a.length != b.length) return false;
+    var diff = 0;
+    for (var i = 0; i < a.length; i++) {
+      diff |= a.codeUnitAt(i) ^ b.codeUnitAt(i);
+    }
+    return diff == 0;
+  }
+
   /// خطای اعتبارسنجی رمز جدید؛ معتبر → null.
   static String? newPasswordError(String password) {
     if (password.length < kMinPasswordLength) {
