@@ -115,6 +115,38 @@ class _VLine {
   final String? description;
 }
 
+/// مراجع پایه مهاجرت — موجودیت‌های Seed و نقشه سرفصل‌ها.
+class _Refs {
+  _Refs({
+    required this.fyId,
+    required this.fyYear,
+    required this.fyStartG,
+    required this.fyStartJ,
+    required this.cashAccountId,
+    required this.warehouseId,
+    required this.adminId,
+    required this.accountByCode,
+  });
+
+  final int fyId;
+  final int fyYear;
+  final String fyStartG;
+  final String fyStartJ;
+  final int cashAccountId;
+  final int warehouseId;
+  final int adminId;
+  final Map<String, _AccountInfo> accountByCode;
+}
+
+/// اطلاعات یک سرفصل بر اساس کد.
+class _AccountInfo {
+  _AccountInfo(this.id, this.kind, this.kolCode);
+
+  final int id;
+  final String kind;
+  final String? kolCode;
+}
+
 /// مهاجرت داده — فقط منطق خالص، بدون UI.
 class DataMigrator {
   DataMigrator._();
@@ -278,36 +310,6 @@ class DataMigrator {
   // ===================================================================
   // مراجع پایه
   // ===================================================================
-
-  class _Refs {
-    _Refs({
-      required this.fyId,
-      required this.fyYear,
-      required this.fyStartG,
-      required this.fyStartJ,
-      required this.cashAccountId,
-      required this.warehouseId,
-      required this.adminId,
-      required this.accountByCode,
-    });
-
-    final int fyId;
-    final int fyYear;
-    final String fyStartG;
-    final String fyStartJ;
-    final int cashAccountId;
-    final int warehouseId;
-    final int adminId;
-    final Map<String, _AccountInfo> accountByCode;
-  }
-
-  class _AccountInfo {
-    _AccountInfo(this.id, this.kind, this.kolCode);
-
-    final int id;
-    final String kind;
-    final String? kolCode;
-  }
 
   static Future<_Refs> _loadRefs(AppDb db) async {
     final fy = await (db.select(db.fiscalYears)
@@ -800,7 +802,7 @@ class DataMigrator {
               creditTotal: Value(total),
               paymentKind: const Value('credit'),
               warehouseId: Value(refs.warehouseId),
-              note: Value('[مهاجرت v2] خرید قدیمی #${legacyId}'
+              note: Value('[مهاجرت v2] خرید قدیمی #$legacyId'
                   '${note.isEmpty ? '' : ' — یادداشت: $note'}'),
               createdBy: Value(refs.adminId),
               confirmedAt: Value(createdAt),
@@ -1007,7 +1009,6 @@ class DataMigrator {
         final qtyInt = _int(it['quantity']);
         final qty = qtyInt.toDouble();
         final unitSell = _int(it['unit_sell_price']) * f;
-        final unitBuy = _int(it['unit_buy_price']) * f;
         lineNo++;
         final lineId = await db.into(db.docLines).insert(
               DocLinesCompanion.insert(
@@ -1366,7 +1367,7 @@ class DataMigrator {
                 productId: p.newId,
                 variantId: Value(p.variantId),
                 warehouseId: refs.warehouseId,
-                qty: Value(p.stockFinal.toDouble()),
+                qty: p.stockFinal.toDouble(),
                 unitCost: p.buyR,
                 dateG: refs.fyStartG,
                 createdAt: Value(DateTime.now().millisecondsSinceEpoch),

@@ -94,7 +94,7 @@ void main() {
     createMinimalLegacyDb(dbPath, invoiceTotal: 500000);
 
     final db = AppDb.forTesting(
-      NativeDatabase.file(dbPath),
+      NativeDatabase(File(dbPath)),
       seedOnCreate: false,
       migrationCurrencyFactor: 1, // کاربر اعلام کرده: داده ریال بوده
     );
@@ -124,12 +124,12 @@ void main() {
     final dbPath = '${tempDir.path}${Platform.pathSeparator}db_reopen.db';
     createMinimalLegacyDb(dbPath, invoiceTotal: 500000);
 
-    final db = AppDb.forTesting(NativeDatabase.file(dbPath));
+    final db = AppDb.forTesting(NativeDatabase(File(dbPath)));
     await db.customSelect('SELECT 1').get();
     await db.close();
 
     // بازگشایی دوم — user_version=3 است؛ onUpgrade دیگر اجرا نمی‌شود
-    final db2 = AppDb.forTesting(NativeDatabase.file(dbPath));
+    final db2 = AppDb.forTesting(NativeDatabase(File(dbPath)));
     addTearDown(() async {
       await db2.close();
       await tempDir.delete(recursive: true);
@@ -146,7 +146,6 @@ void main() {
   group('TrialBalance', () {
     late AppDb db;
     late int fyId;
-    late int cashId;
 
     setUp(() async {
       db = AppDb.forTesting(NativeDatabase.memory(), seedOnCreate: true);
@@ -155,10 +154,6 @@ void main() {
           .customSelect("SELECT id FROM fiscal_years WHERE status='open'")
           .getSingle();
       fyId = fy.data['id'] as int;
-      final cash = await db
-          .customSelect("SELECT id FROM cash_accounts LIMIT 1")
-          .getSingle();
-      cashId = cash.data['id'] as int;
     });
 
     tearDown(() async {

@@ -11,7 +11,7 @@
 // فروش متصل به فاکتور و دو هزینه.
 import 'dart:io';
 
-import 'package:drift/drift.dart';
+import 'package:drift/drift.dart' show Variable;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
@@ -221,7 +221,7 @@ void main() {
     tempDir = await Directory.systemTemp.createTemp('hesabinoo_mig_');
     dbPath = '${tempDir.path}${Platform.pathSeparator}dakhlo_v1.db';
     createLegacyDb(dbPath);
-    db = AppDb.forTesting(NativeDatabase.file(dbPath), seedOnCreate: false);
+    db = AppDb.forTesting(NativeDatabase(File(dbPath)), seedOnCreate: false);
     // باز کردن واقعی اتصال → درفت user_version=2 را می‌بیند و مهاجرت
     // کامل (تغییرنام + createAll + Seed + تبدیل اتمی + تراز آزمایشی) اجرا می‌شود
     await db.customSelect('SELECT 1').get();
