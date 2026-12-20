@@ -13,6 +13,7 @@ import 'tables/product_tables.dart';
 import 'tables/tax_tables.dart';
 import 'tables/treasury_tables.dart';
 import 'tables/warehouse_tables.dart';
+import 'migrations/data_migrator.dart';
 import 'seeds/seed_runner.dart';
 
 part 'app_db.g.dart';
@@ -80,21 +81,31 @@ part 'app_db.g.dart';
 ])
 class AppDb extends _$AppDb {
   /// سازنده اصلی — روی فایل فعلی برنامه باز می‌شود؛ در نصب تازه (onCreate)
-  /// Seed اولیه اجرا می‌شود و روی مهاجرت v2→v3 اثری نمی‌گذارد
-  /// (فراخوانی Seed پس از مهاجرت داده، در T13 انجام می‌شود).
-  AppDb({bool seedOnCreate = true})
+  /// Seed اولیه اجرا می‌شود و روی مهاجرت v2→v3 اثری نمی‌گذارد؛ روی داده
+  /// موجود (user_version=2) مهاجرت اتمی کامل اجرا می‌شود.
+  AppDb({bool seedOnCreate = true, int migrationCurrencyFactor = 10})
       : _seedOnCreate = seedOnCreate,
+        _migrationCurrencyFactor = migrationCurrencyFactor,
         super(_openConnection());
 
-  /// نسخه تست با Executor دلخواه (حافظه) — بدون sqflite و بدون فایل فیزیکی؛
+  /// نسخه تست با Executor دلخواه (حافظه/فایل) — بدون sqflite؛
   /// Seed به‌صورت پیش‌فرض غیرفعال است تا تست‌های ساختاری مستقل بمانند؛
-  /// تست‌های Seed با seedOnCreate: true یا فراخوانی مستقیم SeedRunner.run.
-  AppDb.forTesting(super.executor, {bool seedOnCreate = false})
-      : _seedOnCreate = seedOnCreate;
+  /// مسیر مهاجرت v2→v3 مستقل از این فلگ اجرا می‌شود (هر دو حالت).
+  AppDb.forTesting(
+    super.executor, {
+    bool seedOnCreate = false,
+    int migrationCurrencyFactor = 10,
+  })  : _seedOnCreate = seedOnCreate,
+        _migrationCurrencyFactor = migrationCurrencyFactor;
 
   final bool _seedOnCreate;
-  // نسخه Schema جدید (v3). مهاجرت از user_version فعلی (2) در T13
-  // با MigrationStrategy سفارشی و Snapshot ایمنی (M0) پیاده می‌شود.
+
+  /// ضریب تبدیل واحد پول در مهاجرت (۱۰ = تومان→ریال طبق فرض مأخذ؛
+  /// ۱ = کاربر اعلام کرده داده ریال بوده) — به app_meta ثبت می‌شود.
+  final int _migrationCurrencyFactor;
+
+  // نسخه Schema جدید (v3). مهاجرت از user_version فعلی (2) با
+  // MigrationStrategy سفارشی و Snapshot ایمنی (M0) انجام می‌شود (T13).
   @override
   int get schemaVersion => 3;
 
@@ -106,10 +117,29 @@ class AppDb extends _$AppDb {
           // SQLite به‌صورت پیش‌فرض FK ها را نادیده می‌گیرد).
           await customStatement('PRAGMA foreign_keys = ON');
 
-          // Seed اولیه فقط برای نصب تازه (اسکیمای صفر تا سه). مهاجرت
-          // v2→v3 خودش پس از تبدیل داده (T13) Seed را فرامی‌خواند.
+          // Seed اولیه فقط برای نصب تازه (اسکیمای صفر تا سه).
           if (_seedOnCreate && details.versionBefore == null) {
             await SeedRunner.run(this);
+          }
+        },
+        onUpgrade: (m, from, to) async {
+          // مهاجرت v2→v3 — فازهای M1 و M2 نقشه مهاجرت (گزارش تحلیل §۱۰):
+          //  ۱) تغییرنام جدول هم‌نامِ قدیمی (products → legacy_products)
+          //  ۲) ساخت همه جدول‌های v3 کنار جدول‌های قدیمی (M1 هم‌زیستی)
+          //  ۳) Seed موجودیت‌های پایه (درخت سرفصل، سال مالی، صندوق/انبار...)
+          //  ۴) تبدیل اتمی داده قدیمی (M2) + سند افتتاحیه + تراز آزمایشی
+          // همه در یک تراکنش: هر خطا Rollback کامل و user_version روی ۲
+          // می‌ماند (اپ در وضعیت v2 بالا می‌آید — Snapshot M0 هم پشتیبان است).
+          if (from < 3) {
+            await transaction(() async {
+              await DataMigrator.renameLegacyCollisions(this);
+              await m.createAll();
+              await SeedRunner.run(this);
+              await DataMigrator.migrate(
+                this,
+                currencyFactor: _migrationCurrencyFactor,
+              );
+            });
           }
         },
       );
