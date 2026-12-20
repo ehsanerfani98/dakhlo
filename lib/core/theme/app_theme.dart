@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 class AppTheme {
-  static const Color primary = Color(0xFF0F766E); // سبز-فیروزه‌ای آرام و حرفه‌ای
+  static const Color primary =
+      Color(0xFF0F766E); // سبز-فیروزه‌ای آرام و حرفه‌ای
   static const Color primaryLight = Color(0xFFCCFBF1);
   static const Color accent = Color(0xFF0284C7);
   static const Color background = Color(0xFFF8FAFC);
@@ -49,7 +50,8 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: Color(0xFFCBD5E1)),

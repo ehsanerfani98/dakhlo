@@ -21,7 +21,8 @@ class JalaliUtils {
   static String formatReadableToday() {
     final j = Jalali.now();
     final f = j.formatter;
-    return PersianFormatters.toPersianDigits('${f.wN} ${f.d} ${f.mN} ${f.yyyy}');
+    return PersianFormatters.toPersianDigits(
+        '${f.wN} ${f.d} ${f.mN} ${f.yyyy}');
   }
 
   static bool isSameJalaliDay(DateTime a, DateTime b) {
