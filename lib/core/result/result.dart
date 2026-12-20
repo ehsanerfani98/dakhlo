@@ -69,6 +69,18 @@ class AppError {
         {'action': actionFa},
       );
 
+  /// ورود ناموفق — پیام عمومی برای افشا نکردن وجود/عدم وجود کاربر (T15).
+  factory AppError.invalidCredentials() => const AppError._(
+        'invalid_credentials',
+        'نام کاربری یا رمز عبور نادرست است',
+      );
+
+  /// حساب کاربر غیرفعال است (T15).
+  factory AppError.userInactive() => const AppError._(
+        'user_inactive',
+        'حساب کاربری غیرفعال است؛ با مدیر سیستم تماس بگیرید',
+      );
+
   factory AppError.fiscalClosed() => const AppError._(
         'fiscal_closed',
         'سال مالی بسته است؛ ثبت یا اصلاح سند در آن ممکن نیست',
