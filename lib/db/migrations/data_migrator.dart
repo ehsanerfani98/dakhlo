@@ -476,6 +476,7 @@ class DataMigrator {
     int f,
     Map<String, int> counts,
   ) async {
+    if (!await _tableExists(db, legacyProductsTable)) return {};
     final rows = await _rows(db, 'SELECT * FROM $legacyProductsTable ORDER BY id');
     final result = <int, _MigProduct>{};
     final usedCodes = <String>{};
@@ -580,6 +581,7 @@ class DataMigrator {
     int f,
     Map<String, int> counts,
   ) async {
+    if (!await _tableExists(db, 'customers')) return {};
     final rows = await _rows(db, 'SELECT * FROM customers ORDER BY id');
     final result = <int, _MigParty>{};
     for (final r in rows) {
@@ -686,6 +688,7 @@ class DataMigrator {
     int f,
     Map<String, int> counts,
   ) async {
+    if (!await _tableExists(db, 'expenses')) return;
     final rows = await _rows(db, 'SELECT * FROM expenses ORDER BY id');
     var paymentCount = 0;
     var voucherCount = 0;
@@ -751,6 +754,8 @@ class DataMigrator {
     int f,
     Map<String, int> counts,
   ) async {
+    if (!await _tableExists(db, 'purchases')) return;
+    final hasItems = await _tableExists(db, 'purchase_items');
     final rows = await _rows(db, 'SELECT * FROM purchases ORDER BY id');
     var docCount = 0;
     var moveCount = 0;
@@ -812,9 +817,11 @@ class DataMigrator {
           );
       docCount++;
 
-      final items =
-          await _rows(db, 'SELECT * FROM purchase_items WHERE purchase_id = ? ORDER BY id',
-              [Variable.withInt(legacyId)]);
+      final items = hasItems
+          ? await _rows(
+              db, 'SELECT * FROM purchase_items WHERE purchase_id = ? ORDER BY id',
+              [Variable.withInt(legacyId)])
+          : const <Map<String, Object?>>[];
       var lineNo = 0;
       for (final it in items) {
         final prod = products[_int(it['product_id'])];
@@ -897,6 +904,8 @@ class DataMigrator {
     int f,
     Map<String, int> counts,
   ) async {
+    if (!await _tableExists(db, 'invoices')) return {};
+    final hasItems = await _tableExists(db, 'invoice_items');
     final rows = await _rows(db, 'SELECT * FROM invoices ORDER BY id');
     final invoiceDocs = <int, int>{};
     var moveCount = 0;
@@ -999,9 +1008,11 @@ class DataMigrator {
       }
 
       // ردیف‌ها + کاردکس خروجی + جمع COGS
-      final items = await _rows(
-          db, 'SELECT * FROM invoice_items WHERE invoice_id = ? ORDER BY id',
-          [Variable.withInt(legacyId)]);
+      final items = hasItems
+          ? await _rows(
+              db, 'SELECT * FROM invoice_items WHERE invoice_id = ? ORDER BY id',
+              [Variable.withInt(legacyId)])
+          : const <Map<String, Object?>>[];
       var lineNo = 0;
       var cogs = 0;
       for (final it in items) {
@@ -1102,6 +1113,8 @@ class DataMigrator {
     int f,
     Map<String, int> counts,
   ) async {
+    if (!await _tableExists(db, 'sales_returns')) return;
+    final hasItems = await _tableExists(db, 'sales_return_items');
     final rows = await _rows(db, 'SELECT * FROM sales_returns ORDER BY id');
     var docCount = 0;
     var moveCount = 0;
@@ -1158,9 +1171,11 @@ class DataMigrator {
           );
       docCount++;
 
-      final items = await _rows(
-          db, 'SELECT * FROM sales_return_items WHERE return_id = ? ORDER BY id',
-          [Variable.withInt(legacyId)]);
+      final items = hasItems
+          ? await _rows(
+              db, 'SELECT * FROM sales_return_items WHERE return_id = ? ORDER BY id',
+              [Variable.withInt(legacyId)])
+          : const <Map<String, Object?>>[];
       var lineNo = 0;
       for (final it in items) {
         final prod = products[_int(it['product_id'])];
@@ -1492,6 +1507,16 @@ class DataMigrator {
   ]) async {
     final rows = await db.customSelect(sql, variables: variables).get();
     return rows.map((r) => r.data).toList();
+  }
+
+  /// وجود جدول (اسکیمای قدیمی ممکن است ناقص باشد — داده ممکن است بخشی
+  /// از ماژول‌ها استفاده شده باشد).
+  static Future<bool> _tableExists(AppDb db, String name) async {
+    final rows = await db.customSelect(
+      "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
+      variables: [Variable.withString(name)],
+    ).get();
+    return rows.isNotEmpty;
   }
 
   /// مسیر فایل دیتابیس باز (برای Snapshot) — حافظه → null.
